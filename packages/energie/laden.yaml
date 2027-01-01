@@ -18,6 +18,10 @@ energie_laden:
           entity_id: alarm_control_panel.huis
           to: disarmed
           id: thuis
+        - platform: state
+          entity_id: alarm_control_panel.huis
+          to: armed_home
+          id: thuis
         - platform: homeassistant
           event: start
 
