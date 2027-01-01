@@ -1,0 +1,56 @@
+energie_laden:
+# Energie Package - Laadstekkers
+# Schakelt laadstekkers uit bij afwezigheid en weer aan bij thuiskomst.
+# Beheer welke stekkers meedoen via switch.energie_laadstekkers in de UI.
+
+  automation:
+    - id: energie_laadstekkers_afwezigheid
+      alias: 'Energie laadstekkers afwezigheid'
+      description: 'Laadstekkers uit bij armed_away, aan bij thuiskomst'
+      mode: single
+
+      trigger:
+        - platform: state
+          entity_id: alarm_control_panel.huis
+          to: armed_away
+          id: weg
+        - platform: state
+          entity_id: alarm_control_panel.huis
+          to: disarmed
+          id: thuis
+        - platform: homeassistant
+          event: start
+
+      action:
+        - choose:
+            - conditions:
+                - condition: trigger
+                  id: weg
+              sequence:
+                - service: switch.turn_off
+                  target:
+                    entity_id: switch.energie_laadstekkers
+
+            - conditions:
+                - condition: trigger
+                  id: thuis
+              sequence:
+                - service: switch.turn_on
+                  target:
+                    entity_id: switch.energie_laadstekkers
+
+          # Bij HA-herstart: herstel op basis van huidige alarmstatus
+          default:
+            - choose:
+                - conditions:
+                    - condition: state
+                      entity_id: alarm_control_panel.huis
+                      state: armed_away
+                  sequence:
+                    - service: switch.turn_off
+                      target:
+                        entity_id: switch.energie_laadstekkers
+              default:
+                - service: switch.turn_on
+                  target:
+                    entity_id: switch.energie_laadstekkers
